@@ -1,100 +1,173 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Relógio Digital</title>
-  <style>
-    body {
-      background: #111;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      height: 100vh;
-      margin: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relógio Digital</title>
 
-    .clock {
-      color: #0ff;
-      font-size: 8vw; /* Responsivo */
-      font-family: 'Courier New', Courier, monospace;
-      background: #000;
-      padding: 5vw 8vw;
-      border-radius: 20px;
-      box-shadow: 0 0 20px #0ff5;
-      letter-spacing: 0.1em;
-      text-shadow: 0 0 10px #0ff, 0 0 20px #0ff, 0 0 40px #0ff;
-      animation: pulse 2s infinite alternate;
-    }
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
 
-    .date {
-      margin-top: 20px;
-      font-size: 4vw;
-      font-family: Arial, sans-serif;
-      color: #0ff;
-      text-shadow: 0 0 5px #0ff, 0 0 15px #0ff;
-    }
+body{
+    background:#111;
+    font-family:Arial, sans-serif;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
 
-    .toggle-btn {
-      margin-top: 25px;
-      padding: 12px 25px;
-      font-size: 1.2em;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      background: #0ff;
-      color: #111;
-      box-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
-      transition: transform 0.2s, background 0.3s;
-    }
+/* CAPA */
+#menu{
+    text-align:center;
+}
 
-    .toggle-btn:hover {
-      transform: scale(1.05);
-      background: #0cc;
-    }
+#menu h1{
+    color:#0ff;
+    font-size:3rem;
+    margin-bottom:20px;
+    text-shadow:0 0 15px #0ff;
+}
 
-    @keyframes pulse {
-      from { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff; }
-      to   { text-shadow: 0 0 25px #0ff, 0 0 50px #0ff; }
-    }
-  </style>
+#menu button{
+    padding:15px 35px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:1.2rem;
+    font-weight:bold;
+    background:#0ff;
+    color:#111;
+    box-shadow:0 0 15px #0ff;
+    transition:0.3s;
+}
+
+#menu button:hover{
+    transform:scale(1.05);
+}
+
+/* RELÓGIO */
+#relogio{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+}
+
+.clock{
+    color:#0ff;
+    font-size:8vw;
+    font-family:'Courier New', monospace;
+    background:#000;
+    padding:25px 40px;
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(0,255,255,.4);
+    text-shadow:
+        0 0 10px #0ff,
+        0 0 20px #0ff,
+        0 0 40px #0ff;
+}
+
+.date{
+    margin-top:20px;
+    color:#0ff;
+    font-size:1.4rem;
+    text-align:center;
+}
+
+.toggle-btn{
+    margin-top:25px;
+    padding:12px 25px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:1rem;
+    font-weight:bold;
+    background:#0ff;
+    color:#111;
+    box-shadow:0 0 10px #0ff;
+}
+
+.toggle-btn:hover{
+    opacity:0.9;
+}
+</style>
 </head>
+
 <body>
-  <div class="clock" id="clock">00:00:00</div>
-  <div class="date" id="date">Carregando...</div>
-  <button class="toggle-btn" onclick="toggleFormat()">Alternar Formato</button>
 
-  <script>
-    let is24h = true; // formato inicial
+<!-- CAPA -->
+<div id="menu">
+    <h1>⏰ Relógio Digital</h1>
+    <button id="btnIniciar">Iniciar Relógio</button>
+</div>
 
-    function updateClock() {
-      const now = new Date();
-      let h = now.getHours();
-      let m = String(now.getMinutes()).padStart(2, '0');
-      let s = String(now.getSeconds()).padStart(2, '0');
-      let ampm = "";
+<!-- RELÓGIO -->
+<div id="relogio">
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="date" id="date">Carregando...</div>
+    <button class="toggle-btn" id="btnFormato">
+        Alternar 12h / 24h
+    </button>
+</div>
 
-      if (!is24h) {
-        ampm = h >= 12 ? "PM" : "AM";
-        h = h % 12 || 12; // transforma em 12h
-      }
-      h = String(h).padStart(2, '0');
+<script>
 
-      document.getElementById('clock').textContent = `${h}:${m}:${s} ${ampm}`;
+let is24h = true;
+let intervalStarted = false;
 
-      // Data em português
-      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      document.getElementById('date').textContent = now.toLocaleDateString('pt-BR', options);
+function updateClock() {
+
+    const now = new Date();
+
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+
+    let ampm = '';
+
+    if(!is24h){
+        ampm = h >= 12 ? ' PM' : ' AM';
+        h = h % 12 || 12;
     }
 
-    function toggleFormat() {
-      is24h = !is24h; // alterna o formato
-      updateClock();
-    }
+    h = String(h).padStart(2,'0');
 
-    setInterval(updateClock, 1000);
+    document.getElementById('clock').textContent =
+        `${h}:${m}:${s}${ampm}`;
+
+    document.getElementById('date').textContent =
+        now.toLocaleDateString('pt-BR',{
+            weekday:'long',
+            year:'numeric',
+            month:'long',
+            day:'numeric'
+        });
+}
+
+document.getElementById('btnIniciar').addEventListener('click', () => {
+
+    document.getElementById('menu').style.display = 'none';
+
+    document.getElementById('relogio').style.display = 'flex';
+
     updateClock();
-  </script>
+
+    if(!intervalStarted){
+        setInterval(updateClock,1000);
+        intervalStarted = true;
+    }
+});
+
+document.getElementById('btnFormato').addEventListener('click', () => {
+    is24h = !is24h;
+    updateClock();
+});
+
+</script>
+
 </body>
 </html>
