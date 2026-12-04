@@ -6,166 +6,558 @@
 <title>Relógio Digital</title>
 
 <style>
+
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
+    font-family:Arial,sans-serif;
 }
 
 body{
     background:#111;
-    font-family:Arial, sans-serif;
-    height:100vh;
+    min-height:100vh;
     display:flex;
     justify-content:center;
     align-items:center;
 }
 
-/* CAPA */
-#menu{
+.tela{
+    width:90%;
+    max-width:400px;
     text-align:center;
 }
 
-#menu h1{
+h1{
     color:#0ff;
-    font-size:3rem;
     margin-bottom:20px;
     text-shadow:0 0 15px #0ff;
 }
 
-#menu button{
-    padding:15px 35px;
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
     border:none;
-    border-radius:12px;
+    border-radius:10px;
+    font-size:1rem;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:none;
+    border-radius:10px;
     cursor:pointer;
-    font-size:1.2rem;
+    font-size:1rem;
     font-weight:bold;
+}
+
+.btn-principal{
     background:#0ff;
     color:#111;
-    box-shadow:0 0 15px #0ff;
-    transition:0.3s;
 }
 
-#menu button:hover{
-    transform:scale(1.05);
+.btn-secundario{
+    background:#444;
+    color:#fff;
 }
 
-/* RELÓGIO */
+.msg{
+    margin-top:12px;
+    font-weight:bold;
+}
+
+/* Relógio */
+
 #relogio{
     display:none;
     flex-direction:column;
     align-items:center;
+    text-align:center;
 }
 
 .clock{
     color:#0ff;
-    font-size:8vw;
-    font-family:'Courier New', monospace;
+    font-size:4rem;
+    font-family:"Courier New", monospace;
     background:#000;
-    padding:25px 40px;
+    padding:25px;
     border-radius:20px;
-    box-shadow:0 0 25px rgba(0,255,255,.4);
+
     text-shadow:
         0 0 10px #0ff,
         0 0 20px #0ff,
         0 0 40px #0ff;
+
+    box-shadow:
+        0 0 20px rgba(0,255,255,.5);
 }
 
 .date{
     margin-top:20px;
+    font-size:1.1rem;
     color:#0ff;
-    font-size:1.4rem;
-    text-align:center;
 }
 
-.toggle-btn{
-    margin-top:25px;
-    padding:12px 25px;
-    border:none;
-    border-radius:12px;
-    cursor:pointer;
-    font-size:1rem;
-    font-weight:bold;
-    background:#0ff;
-    color:#111;
-    box-shadow:0 0 10px #0ff;
+.logout{
+    background:#ff4444;
+    color:#fff;
 }
 
-.toggle-btn:hover{
-    opacity:0.9;
+@media(max-width:600px){
+
+    .clock{
+        font-size:2.5rem;
+        padding:20px;
+    }
+
 }
+
 </style>
 </head>
-
 <body>
 
-<!-- CAPA -->
-<div id="menu">
-    <h1>⏰ Relógio Digital</h1>
-    <button id="btnIniciar">Iniciar Relógio</button>
+<!-- CADASTRO -->
+
+<div id="cadastro" class="tela">
+
+    <h1>📝 Cadastro</h1>
+
+    <input
+        type="text"
+        id="cadNome"
+        placeholder="Nome">
+
+    <input
+        type="email"
+        id="cadEmail"
+        placeholder="E-mail">
+
+    <input
+        type="password"
+        id="cadSenha"
+        placeholder="Senha">
+
+    <button
+        id="btnCadastrar"
+        class="btn-principal">
+
+        Cadastrar
+
+    </button>
+
+    <button
+        id="btnIrLogin"
+        class="btn-secundario">
+
+        Voltar para Login
+
+    </button>
+
+    <div id="msgCadastro" class="msg"></div>
+
+</div>
+
+<!-- LOGIN -->
+
+<div
+id="login"
+class="tela"
+style="display:none;">
+
+    <h1>🔐 Login</h1>
+
+    <input
+        type="email"
+        id="loginEmail"
+        placeholder="E-mail">
+
+    <input
+        type="password"
+        id="loginSenha"
+        placeholder="Senha">
+
+    <button
+        id="btnEntrar"
+        class="btn-principal">
+
+        Entrar
+
+    </button>
+
+    <button
+        id="btnCriarConta"
+        class="btn-secundario">
+
+        Criar Conta
+
+    </button>
+
+    <button
+        id="btnEsqueciSenha"
+        class="btn-secundario">
+
+        Esqueci minha senha
+
+    </button>
+
+    <div id="msgLogin" class="msg"></div>
+
+</div>
+
+<!-- RECUPERAÇÃO -->
+
+<div
+id="recuperar"
+class="tela"
+style="display:none;">
+
+    <h1>🔑 Redefinir Senha</h1>
+
+    <input
+        type="email"
+        id="emailRecuperacao"
+        placeholder="E-mail cadastrado">
+
+    <input
+        type="password"
+        id="novaSenha"
+        placeholder="Nova senha">
+
+    <input
+        type="password"
+        id="confirmarSenha"
+        placeholder="Confirmar nova senha">
+
+    <button
+        id="btnRedefinir"
+        class="btn-principal">
+
+        Redefinir Senha
+
+    </button>
+
+    <button
+        id="btnVoltarLogin"
+        class="btn-secundario">
+
+        Voltar ao Login
+
+    </button>
+
+    <div id="msgRecuperacao" class="msg"></div>
+
 </div>
 
 <!-- RELÓGIO -->
+
 <div id="relogio">
-    <div class="clock" id="clock">00:00:00</div>
-    <div class="date" id="date">Carregando...</div>
-    <button class="toggle-btn" id="btnFormato">
+
+    <div class="clock" id="clock">
+        00:00:00
+    </div>
+
+    <div class="date" id="date">
+        Carregando...
+    </div>
+
+    <button
+        id="btnFormato"
+        class="btn-principal"
+        style="margin-top:20px;">
+
         Alternar 12h / 24h
+
     </button>
+
+    <button
+        id="btnSair"
+        class="logout">
+
+        Sair
+
+    </button>
+
 </div>
 
 <script>
 
-let is24h = true;
-let intervalStarted = false;
+const cadastro =
+document.getElementById("cadastro");
 
-function updateClock() {
+const login =
+document.getElementById("login");
 
-    const now = new Date();
+const recuperar =
+document.getElementById("recuperar");
 
-    let h = now.getHours();
-    const m = String(now.getMinutes()).padStart(2,'0');
-    const s = String(now.getSeconds()).padStart(2,'0');
+const relogio =
+document.getElementById("relogio");
 
-    let ampm = '';
+/* Navegação */
 
-    if(!is24h){
-        ampm = h >= 12 ? ' PM' : ' AM';
-        h = h % 12 || 12;
-    }
+function mostrarCadastro(){
 
-    h = String(h).padStart(2,'0');
+    cadastro.style.display = "block";
+    login.style.display = "none";
+    recuperar.style.display = "none";
 
-    document.getElementById('clock').textContent =
-        `${h}:${m}:${s}${ampm}`;
-
-    document.getElementById('date').textContent =
-        now.toLocaleDateString('pt-BR',{
-            weekday:'long',
-            year:'numeric',
-            month:'long',
-            day:'numeric'
-        });
 }
 
-document.getElementById('btnIniciar').addEventListener('click', () => {
+function mostrarLogin(){
 
-    document.getElementById('menu').style.display = 'none';
+    cadastro.style.display = "none";
+    login.style.display = "block";
+    recuperar.style.display = "none";
 
-    document.getElementById('relogio').style.display = 'flex';
+}
 
-    updateClock();
+function mostrarRecuperacao(){
 
-    if(!intervalStarted){
-        setInterval(updateClock,1000);
-        intervalStarted = true;
+    cadastro.style.display = "none";
+    login.style.display = "none";
+    recuperar.style.display = "block";
+
+}
+
+/* Eventos de telas */
+
+btnCriarConta.onclick = mostrarCadastro;
+btnIrLogin.onclick = mostrarLogin;
+btnEsqueciSenha.onclick = mostrarRecuperacao;
+btnVoltarLogin.onclick = mostrarLogin;
+
+/* Cadastro */
+
+btnCadastrar.onclick = () => {
+
+    const nome = cadNome.value.trim();
+    const email = cadEmail.value.trim();
+    const senha = cadSenha.value;
+
+    if(!nome || !email || !senha){
+
+        msgCadastro.style.color = "red";
+        msgCadastro.textContent =
+        "Preencha todos os campos.";
+
+        return;
     }
-});
 
-document.getElementById('btnFormato').addEventListener('click', () => {
-    is24h = !is24h;
-    updateClock();
-});
+    localStorage.setItem("nome", nome);
+    localStorage.setItem("email", email);
+    localStorage.setItem("senha", senha);
+
+    msgCadastro.style.color = "lime";
+
+    msgCadastro.textContent =
+    "Cadastro realizado com sucesso!";
+
+    setTimeout(mostrarLogin,1000);
+
+};
+
+/* Login */
+
+btnEntrar.onclick = () => {
+
+    const email =
+    localStorage.getItem("email");
+
+    const senha =
+    localStorage.getItem("senha");
+
+    if(
+        loginEmail.value === email &&
+        loginSenha.value === senha
+    ){
+
+        login.style.display = "none";
+        relogio.style.display = "flex";
+
+        iniciarRelogio();
+
+    }
+    else{
+
+        msgLogin.style.color = "red";
+
+        msgLogin.textContent =
+        "E-mail ou senha inválidos.";
+
+    }
+
+};
+
+/* Redefinição */
+
+btnRedefinir.onclick = () => {
+
+    const emailSalvo =
+    localStorage.getItem("email");
+
+    const email =
+    emailRecuperacao.value;
+
+    const senhaNova =
+    novaSenha.value;
+
+    const confirma =
+    confirmarSenha.value;
+
+    if(email !== emailSalvo){
+
+        msgRecuperacao.style.color =
+        "red";
+
+        msgRecuperacao.textContent =
+        "E-mail não encontrado.";
+
+        return;
+
+    }
+
+    if(senhaNova.length < 4){
+
+        msgRecuperacao.style.color =
+        "red";
+
+        msgRecuperacao.textContent =
+        "Senha muito curta.";
+
+        return;
+
+    }
+
+    if(senhaNova !== confirma){
+
+        msgRecuperacao.style.color =
+        "red";
+
+        msgRecuperacao.textContent =
+        "As senhas não coincidem.";
+
+        return;
+
+    }
+
+    localStorage.setItem(
+        "senha",
+        senhaNova
+    );
+
+    msgRecuperacao.style.color =
+    "lime";
+
+    msgRecuperacao.textContent =
+    "Senha alterada com sucesso!";
+
+    setTimeout(() => {
+
+        mostrarLogin();
+
+    },1500);
+
+};
+
+/* Relógio */
+
+let formato24 = true;
+let timer;
+
+function atualizarRelogio(){
+
+    const agora = new Date();
+
+    let h = agora.getHours();
+
+    const m =
+    String(
+        agora.getMinutes()
+    ).padStart(2,"0");
+
+    const s =
+    String(
+        agora.getSeconds()
+    ).padStart(2,"0");
+
+    let periodo = "";
+
+    if(!formato24){
+
+        periodo =
+        h >= 12 ? " PM" : " AM";
+
+        h = h % 12 || 12;
+
+    }
+
+    clock.textContent =
+        String(h)
+        .padStart(2,"0")
+        + ":"
+        + m
+        + ":"
+        + s
+        + periodo;
+
+    date.textContent =
+    agora.toLocaleDateString(
+        "pt-BR",
+        {
+            weekday:"long",
+            day:"numeric",
+            month:"long",
+            year:"numeric"
+        }
+    );
+
+}
+
+function iniciarRelogio(){
+
+    atualizarRelogio();
+
+    clearInterval(timer);
+
+    timer =
+    setInterval(
+        atualizarRelogio,
+        1000
+    );
+
+}
+
+btnFormato.onclick = () => {
+
+    formato24 =
+    !formato24;
+
+    atualizarRelogio();
+
+};
+
+/* Logout */
+
+btnSair.onclick = () => {
+
+    relogio.style.display = "none";
+
+    login.style.display = "block";
+
+    loginSenha.value = "";
+
+};
+
+/* Inicialização */
+
+if(localStorage.getItem("email")){
+
+    mostrarLogin();
+
+}
 
 </script>
 
